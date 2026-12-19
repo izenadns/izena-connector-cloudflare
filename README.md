@@ -21,6 +21,13 @@ make build
 `make build` writes the Wasm artifact and its `.sha256` file. Run
 `make artifact-path` for the artifact path and `make help` for other commands.
 
+The integration fixtures use a loopback HTTP server. For an optional live
+check, set `IZENA_CLOUDFLARE_API_TOKEN`, `IZENA_CLOUDFLARE_ACCOUNT_ID` and
+`IZENA_CLOUDFLARE_ZONE` for a dedicated test zone and run
+`make test-integration-live`. This creates a full zone if missing and leaves
+it in the account. It creates two A records at a random owner, updates and
+deletes one by ID, and cleans up the test records. CI uses the local fixture.
+
 ## License
 
 [Apache License 2.0](LICENSE)

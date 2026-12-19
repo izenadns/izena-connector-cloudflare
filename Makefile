@@ -9,7 +9,7 @@ SHA256 := $(shell command -v sha256sum 2>/dev/null || printf 'shasum -a 256')
 
 .PHONY: help bootstrap
 .PHONY: fmt fmt-check lint security module-check
-.PHONY: test test-integration test-integration-fixtures ci
+.PHONY: test test-integration test-integration-fixtures test-integration-live ci
 .PHONY: build artifact-path force
 .PHONY: release-check release-artifacts release-snapshot release-checksums
 
@@ -39,8 +39,11 @@ module-check: ## Check standalone module dependencies.
 test: ## Run unit tests with the race detector.
 	@go test -race ./...
 
-test-integration: ## Run integration tests with the configured upstream.
+test-integration: ## Run integration tests with the local HTTP fixture.
 	@go test -count=1 -tags=integration ./...
+
+test-integration-live: ## Exercise a dedicated Cloudflare test zone with real DNS writes.
+	@go test -count=1 -tags=integration,live ./internal -run '^TestCloudflareLiveRecordLifecycle$$'
 
 test-integration-fixtures: ## Run integration tests with the repository's disposable fixtures.
 	@bash dev/test-integration.sh $(MAKE) test-integration
