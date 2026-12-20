@@ -38,6 +38,10 @@ type zoneAccountWire struct {
 }
 
 func (c *Client) ListZonesPage(ctx context.Context, input connector.PageInput) (connector.Page[connector.ZoneMetadata], error) {
+	return c.listZonesPage(ctx, input, true)
+}
+
+func (c *Client) listZonesPage(ctx context.Context, input connector.PageInput, withDNSSEC bool) (connector.Page[connector.ZoneMetadata], error) {
 	var result connector.Page[connector.ZoneMetadata]
 	query, offset, err := zonePageQuery(input)
 	if err != nil {
@@ -69,6 +73,10 @@ func (c *Client) ListZonesPage(ctx context.Context, input connector.PageInput) (
 		} else if err != nil {
 			return connector.Page[connector.ZoneMetadata]{}, err
 		}
+		if !withDNSSEC {
+			result.Items = append(result.Items, zoneMetadata(item))
+			continue
+		}
 		if dnssecCapabilities(item.Type).Inspect {
 			if readsRemaining == 0 {
 				break
@@ -94,10 +102,35 @@ func (c *Client) GetZone(ctx context.Context, id string) (connector.Zone, error)
 	if err != nil {
 		return connector.Zone{}, err
 	}
+	return c.zoneDetails(ctx, wire)
+}
+
+func (c *Client) getZoneInventory(ctx context.Context, id string) (abi.ZoneInventory, error) {
+	wire, err := c.readZone(ctx, id)
+	if err != nil {
+		// A malformed name prevents reading the apex. Signing only needs
+		// a verified zone ID, account and supported kind.
+		if wire.ID == id && wire.Account.ID == c.accountID && dnssecCapabilities(wire.Type).Inspect {
+			if status, statusErr := c.readDNSSEC(ctx, id); statusErr == nil {
+				return abi.ZoneInventory{Zone: connector.Zone{ID: id, DNSSEC: &status.Enabled}}, err
+			}
+		}
+		return abi.ZoneInventory{}, err
+	}
+	zone, err := c.zoneDetails(ctx, wire)
+	if err != nil {
+		return abi.ZoneInventory{}, err
+	}
+	// The zone read above already verified ownership in this invocation.
+	page, err := c.listRecordsPage(ctx, id, connector.PageInput{Limit: maxRecordPageSize})
+	return abi.ZoneInventory{Zone: zone, Records: page, RecordLimit: maxRecordPageSize}, err
+}
+
+func (c *Client) zoneDetails(ctx context.Context, wire zoneWire) (connector.Zone, error) {
 	zone := decodeZone(wire)
 	zone.Capabilities = zoneCapabilities(wire)
 	if zone.Capabilities.DNSSEC.Inspect {
-		status, err := c.readDNSSEC(ctx, id)
+		status, err := c.readDNSSEC(ctx, wire.ID)
 		if err != nil {
 			if ctx.Err() != nil {
 				return connector.Zone{}, err
@@ -151,10 +184,7 @@ func (c *Client) readZone(ctx context.Context, id string) (zoneWire, error) {
 	if _, err := c.request(ctx, http.MethodGet, []string{"zones", id}, nil, nil, &wire); err != nil {
 		return zoneWire{}, err
 	}
-	if err := c.validateZone(wire, id); err != nil {
-		return zoneWire{}, err
-	}
-	return wire, nil
+	return wire, c.validateZone(wire, id)
 }
 
 func (c *Client) validateZone(wire zoneWire, expectedID string) error {

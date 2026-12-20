@@ -3,7 +3,7 @@ module github.com/izenadns/izena-connector-cloudflare
 go 1.27.5
 
 require (
-	github.com/izenadns/izena-connector-interface v0.1.0
+	github.com/izenadns/izena-connector-interface v0.2.0
 	github.com/miekg/dns v1.1.72
 )
 

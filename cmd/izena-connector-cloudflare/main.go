@@ -44,7 +44,7 @@ func run(size uint32) uint32 {
 	// Host imports enforce the calling request's context and deadline.
 	value, err := internal.Dispatch(context.Background(), request, exchange)
 	result := abi.Result{Error: abi.EncodeFailure(err)}
-	if value != nil && (err == nil || request.Operation == abi.UpdateZone) {
+	if value != nil && (err == nil || request.Operation == abi.UpdateZone || request.Operation == abi.GetZoneInventory) {
 		result.Value, err = abi.Marshal(value)
 		if err != nil {
 			return 0

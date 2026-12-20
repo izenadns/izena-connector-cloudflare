@@ -21,7 +21,7 @@ func allowedRequest(call abi.Request, request abi.HTTPRequest) bool {
 	recordResource := records && len(parts) == 4 && parts[3] == call.RecordID && validID(call.RecordID)
 
 	switch call.Operation {
-	case abi.Probe:
+	case abi.Probe, abi.ListInventoryPage:
 		return method == http.MethodGet && collection && request.Query.Get("account.id") == call.Settings[accountIDKey]
 	case abi.ListZonesPage:
 		if len(parts) == 3 && parts[0] == "zones" && validID(parts[1]) && parts[2] == "dnssec" {
@@ -29,6 +29,8 @@ func allowedRequest(call abi.Request, request abi.HTTPRequest) bool {
 			return method == http.MethodGet
 		}
 		return method == http.MethodGet && collection && request.Query.Get("account.id") == call.Settings[accountIDKey]
+	case abi.GetZoneInventory:
+		return method == http.MethodGet && (zoneResource || dnssec || apexExport || recordCollection)
 	case abi.GetZone:
 		return method == http.MethodGet && (zoneResource || dnssec || apexExport)
 	case abi.GetZoneSettings:

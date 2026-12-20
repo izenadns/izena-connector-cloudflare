@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/izenadns/izena-connector-interface/abi"
@@ -61,5 +62,74 @@ func TestDispatchCloudflareOperation(t *testing.T) {
 	}
 	if calls != 1 {
 		t.Fatalf("upstream calls = %d, want one probe request", calls)
+	}
+}
+
+func TestInventoryDefersSigningAndSharesZoneCheck(t *testing.T) {
+	var provider Provider
+	if !provider.Manifest().Inventory {
+		t.Fatal("missing inventory operations")
+	}
+	var calls []string
+	detail := testZoneFixture("full")
+	records := recordTestResponse(`[`+recordTestAddress+`]`, `,"result_info":{"cursor":"more"}`)
+	exchange := func(_ context.Context, req abi.HTTPRequest) (abi.HTTPResponse, error) {
+		path := strings.Join(req.Parts, "/")
+		calls = append(calls, path)
+		switch path {
+		case "zones":
+			return zoneResponse(t, []any{testZoneFixture("full")}), nil
+		case "zones/" + fixtureZoneID:
+			return zoneResponse(t, detail), nil
+		case "zones/" + fixtureZoneID + "/dnssec":
+			return zoneResponse(t, map[string]string{"status": "active"}), nil
+		case "zones/" + fixtureZoneID + "/dns_records/export":
+			return abi.HTTPResponse{Status: 200, Body: []byte(fixtureSOA)}, nil
+		case "zones/" + fixtureZoneID + "/dns_records":
+			if !req.Query.Has("cursor") || req.Query.Get("per_page") != "1000" {
+				t.Fatalf("first page query %v", req.Query)
+			}
+			return records, nil
+		}
+		t.Fatalf("unexpected route %s", path)
+		return abi.HTTPResponse{}, nil
+	}
+	request := abi.Request{Operation: abi.ListInventoryPage, Settings: fixtureSettings(), Input: []byte(`{"Limit":50}`)}
+	result, err := Dispatch(t.Context(), request, exchange)
+	page, ok := result.(connector.InventoryPage)
+	if err != nil || !ok || page.RecordModel != connector.RecordModelIndividual || len(page.Items) != 1 || page.Items[0].ID != fixtureZoneID || len(calls) != 1 {
+		t.Fatalf("catalog = %+v, %v, calls %v", result, err, calls)
+	}
+	request = abi.Request{Operation: abi.GetZoneInventory, Settings: fixtureSettings(), ZoneID: fixtureZoneID}
+	calls = nil
+	result, err = Dispatch(t.Context(), request, exchange)
+	observed, ok := result.(abi.ZoneInventory)
+	if err != nil || !ok || len(calls) != 4 || calls[0] != "zones/"+fixtureZoneID || observed.Zone.DNSSEC == nil || !*observed.Zone.DNSSEC || len(observed.Zone.PublishedRRsets) != 2 ||
+		len(observed.Records.Items) != 1 || observed.Records.Items[0].ID != recordTestID || observed.Records.NextCursor != "more" || observed.RecordLimit != 1000 {
+		t.Fatalf("zone = %+v, %v, calls %v", result, err, calls)
+	}
+	records = recordTestResponse(`[{}]`, "")
+	result, err = Dispatch(t.Context(), request, exchange)
+	observed, ok = result.(abi.ZoneInventory)
+	if !errors.Is(err, connector.ErrMalformed) || !ok || observed.Zone.DNSSEC == nil || !*observed.Zone.DNSSEC {
+		t.Fatalf("record failure lost signing: %+v, %v", result, err)
+	}
+	detail.Name = ""
+	calls = nil
+	result, err = Dispatch(t.Context(), request, exchange)
+	observed, ok = result.(abi.ZoneInventory)
+	if !errors.Is(err, connector.ErrMalformed) || !ok || observed.Zone.DNSSEC == nil || !*observed.Zone.DNSSEC || len(calls) != 2 {
+		t.Fatalf("missing name lost signing: %+v, %v, calls %v", result, err, calls)
+	}
+	detail.ID = recordTestID
+	calls = nil
+	if _, err = Dispatch(t.Context(), request, exchange); !errors.Is(err, connector.ErrMalformed) || len(calls) != 1 {
+		t.Fatalf("mismatched ID: %v, calls %v", err, calls)
+	}
+	detail = testZoneFixture("full")
+	request.Settings[accountIDKey] = recordTestAccount
+	calls = nil
+	if _, err = Dispatch(t.Context(), request, exchange); !errors.Is(err, connector.ErrNotFound) || len(calls) != 1 {
+		t.Fatalf("foreign zone: %v, calls %v", err, calls)
 	}
 }

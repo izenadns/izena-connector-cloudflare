@@ -17,8 +17,9 @@ import (
 )
 
 const (
-	automaticRecordTTL = 1
-	maxRecordPageSize  = 100
+	automaticRecordTTL    = 1
+	defaultRecordPageSize = 100
+	maxRecordPageSize     = 1000
 )
 
 type recordWire struct {
@@ -51,7 +52,7 @@ func (c *Client) ListRecords(ctx context.Context, zoneID string) ([]connector.In
 		return nil, err
 	}
 	records := []connector.IndividualRecord{}
-	input := connector.PageInput{Limit: maxRecordPageSize}
+	input := connector.PageInput{Limit: defaultRecordPageSize}
 	for {
 		page, err := c.listRecordsPage(ctx, zoneID, input)
 		if err != nil {

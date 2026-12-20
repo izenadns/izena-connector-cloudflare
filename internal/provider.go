@@ -43,6 +43,7 @@ func (*Provider) Describe() connector.Description {
 func (p *Provider) Manifest() abi.Manifest {
 	return abi.Manifest{
 		Description: p.Describe(),
+		Inventory:   true,
 		HTTP: abi.HTTPBinding{
 			URLSetting:  baseURLKey,
 			Credentials: []abi.HTTPHeaderCredential{{Header: "Authorization", SecretField: credentialKey, Prefix: "Bearer "}},

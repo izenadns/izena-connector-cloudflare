@@ -1,7 +1,7 @@
 github.com/google/go-cmp v0.6.0 h1:ofyhxvXcZhMsU5ulbFiLKl/XBFqE1GSq7atu8tAmTRI=
 github.com/google/go-cmp v0.6.0/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
-github.com/izenadns/izena-connector-interface v0.1.0 h1:o1RpsuaZI1DUDdYAfm7TtnkzP18OfHe7zuGLEHIP8k8=
-github.com/izenadns/izena-connector-interface v0.1.0/go.mod h1:aAj+o5KkLg3W6juVihldL0sJwcu6pcjnfbGD5PVW3ro=
+github.com/izenadns/izena-connector-interface v0.2.0 h1:hNIRqpLGq8ZywuCrFvNxARuvK1YNqFK18GUYpImu9Zk=
+github.com/izenadns/izena-connector-interface v0.2.0/go.mod h1:c89vk+qUoUtwGApiN+Lz9qyfzto180Pq0OrcV8nu7tQ=
 github.com/miekg/dns v1.1.72 h1:vhmr+TF2A3tuoGNkLDFK9zi36F2LS+hKTRW0Uf8kbzI=
 github.com/miekg/dns v1.1.72/go.mod h1:+EuEPhdHOsfk6Wk5TT2CzssZdqkmFhf8r+aVyDEToIs=
 golang.org/x/mod v0.40.0 h1:hUv+3cXcdRHz08UmSiOob7sadHig73uo5bkXxQ/tvUs=

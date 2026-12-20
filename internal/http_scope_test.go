@@ -18,6 +18,9 @@ func TestHTTPPolicyBindsRequestsToOperationAndZone(t *testing.T) {
 		query  url.Values
 		want   bool
 	}{
+		{"unscoped census", abi.ListInventoryPage, http.MethodGet, []string{"zones"}, nil, false},
+		{"foreign census records", abi.GetZoneInventory, http.MethodGet, []string{"zones", fixtureAccountID, "dns_records"}, nil, false},
+		{"unfiltered census export", abi.GetZoneInventory, http.MethodGet, []string{"zones", fixtureZoneID, "dns_records", "export"}, nil, false},
 		{"account inventory", abi.Probe, http.MethodGet, []string{"zones"}, url.Values{"account.id": {fixtureAccountID}}, true},
 		{"unfiltered inventory", abi.Probe, http.MethodGet, []string{"zones"}, nil, false},
 		{"zone account check", abi.CreateRecord, http.MethodGet, []string{"zones", fixtureZoneID}, nil, true},

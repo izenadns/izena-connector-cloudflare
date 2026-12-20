@@ -29,12 +29,18 @@ func Dispatch(ctx context.Context, req abi.Request, exchange Exchange) (any, err
 	case abi.Capabilities:
 		return client.Capabilities(ctx)
 
-	case abi.ListZonesPage:
+	case abi.ListZonesPage, abi.ListInventoryPage:
 		var input connector.PageInput
 		if err := json.Unmarshal(req.Input, &input); err != nil {
 			return nil, connector.ErrValidation
 		}
+		if req.Operation == abi.ListInventoryPage {
+			page, err := client.listZonesPage(ctx, input, false)
+			return connector.InventoryPage{RecordModel: connector.RecordModelIndividual, Page: page}, err
+		}
 		return client.ListZonesPage(ctx, input)
+	case abi.GetZoneInventory:
+		return client.getZoneInventory(ctx, req.ZoneID)
 	case abi.GetZone:
 		return client.GetZone(ctx, req.ZoneID)
 	case abi.GetZoneMetadata:
