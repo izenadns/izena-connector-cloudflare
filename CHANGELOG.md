@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0](https://github.com/izenadns/izena-connector-cloudflare/compare/v0.1.0...v0.2.0) (2026-12-20)
+
+
+### Features
+
+* add census reads for cloudflare zones ([d824cb3](https://github.com/izenadns/izena-connector-cloudflare/commit/d824cb3d73eda3239f7413c00186c970a8fa20dd))
+
+
+### Tests
+
+* verify cloudflare record changes by id ([4bdc95a](https://github.com/izenadns/izena-connector-cloudflare/commit/4bdc95af8f89312af216e81fa0d82ec63983f02f))
+
+
+### Build
+
+* keep live cloudflare tests outside shared tooling ([afb8f31](https://github.com/izenadns/izena-connector-cloudflare/commit/afb8f312e887d7beb889e7fcbf41c730cdd31f66))
+* update go to 1.27.5 and x/net to v0.64.0 ([df4067a](https://github.com/izenadns/izena-connector-cloudflare/commit/df4067acbc000378bc011adf1a785cf9ffdf766e))
+
 ## 0.1.0 (2026-12-04)
 
 
