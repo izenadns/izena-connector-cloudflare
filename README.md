@@ -10,6 +10,10 @@ setup type, prepare the DNS migration described by Cloudflare for
 [Full to Partial](https://developers.cloudflare.com/dns/zone-setups/conversions/convert-full-to-partial/)
 or [Partial to Full](https://developers.cloudflare.com/dns/zone-setups/conversions/convert-partial-to-full/).
 
+The connector recommends 3 requests per second with a burst of 6, shared
+across connections to the Cloudflare API. Other clients can also use the
+[shared quota](https://developers.cloudflare.com/fundamentals/api/reference/limits/).
+
 ## Development
 
 ```sh

@@ -14,8 +14,9 @@ import (
 func TestManifestDeclaresCloudflareBearerBinding(t *testing.T) {
 	manifest := (&Provider{}).Manifest()
 	want := abi.HTTPBinding{
-		URLSetting:  "endpoint",
-		Credentials: []abi.HTTPHeaderCredential{{Header: "Authorization", SecretField: "token", Prefix: "Bearer "}},
+		DefaultRateLimit: &abi.RateLimit{Rate: 3, Burst: 6},
+		URLSetting:       "endpoint",
+		Credentials:      []abi.HTTPHeaderCredential{{Header: "Authorization", SecretField: "token", Prefix: "Bearer "}},
 	}
 	if !reflect.DeepEqual(manifest.HTTP, want) {
 		t.Fatalf("Manifest().HTTP = %+v, want %+v", manifest.HTTP, want)

@@ -45,8 +45,9 @@ func (p *Provider) Manifest() abi.Manifest {
 		Description: p.Describe(),
 		Inventory:   true,
 		HTTP: abi.HTTPBinding{
-			URLSetting:  baseURLKey,
-			Credentials: []abi.HTTPHeaderCredential{{Header: "Authorization", SecretField: credentialKey, Prefix: "Bearer "}},
+			DefaultRateLimit: &abi.RateLimit{Rate: 3, Burst: 6},
+			URLSetting:       baseURLKey,
+			Credentials:      []abi.HTTPHeaderCredential{{Header: "Authorization", SecretField: credentialKey, Prefix: "Bearer "}},
 		},
 	}
 }
