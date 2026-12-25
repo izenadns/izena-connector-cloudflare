@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/izenadns/izena-connector-cloudflare/compare/v0.2.0...v0.2.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* report deferred dnssec checks and validate created zones ([f5f3917](https://github.com/izenadns/izena-connector-cloudflare/commit/f5f391750801007bf53038339139387292fbc335))
+
 ## [0.2.0](https://github.com/izenadns/izena-connector-cloudflare/compare/v0.1.0...v0.2.0) (2026-12-20)
 
 
