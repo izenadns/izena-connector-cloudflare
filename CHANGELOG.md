@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/izenadns/izena-connector-cloudflare/compare/v0.2.1...v0.3.0) (2026-12-25)
+
+
+### Features
+
+* declare a default cloudflare request budget ([46f6ee7](https://github.com/izenadns/izena-connector-cloudflare/commit/46f6ee74bc52d5a3e31bd8fded1a0c7183125520))
+
 ## [0.2.1](https://github.com/izenadns/izena-connector-cloudflare/compare/v0.2.0...v0.2.1) (2026-12-25)
 
 
