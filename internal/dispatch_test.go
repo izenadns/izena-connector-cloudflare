@@ -78,7 +78,9 @@ func TestInventoryDefersSigningAndSharesZoneCheck(t *testing.T) {
 		calls = append(calls, path)
 		switch path {
 		case "zones":
-			return zoneResponse(t, []any{testZoneFixture("full")}), nil
+			partial := testZoneFixture("partial")
+			partial.ID, partial.Name = recordTestID, "partial.test"
+			return zoneResponse(t, []zoneFixture{testZoneFixture("full"), partial}), nil
 		case "zones/" + fixtureZoneID:
 			return zoneResponse(t, detail), nil
 		case "zones/" + fixtureZoneID + "/dnssec":
@@ -97,7 +99,9 @@ func TestInventoryDefersSigningAndSharesZoneCheck(t *testing.T) {
 	request := abi.Request{Operation: abi.ListInventoryPage, Settings: fixtureSettings(), Input: []byte(`{"Limit":50}`)}
 	result, err := Dispatch(t.Context(), request, exchange)
 	page, ok := result.(connector.InventoryPage)
-	if err != nil || !ok || page.RecordModel != connector.RecordModelIndividual || len(page.Items) != 1 || page.Items[0].ID != fixtureZoneID || len(calls) != 1 {
+	if err != nil || !ok || page.RecordModel != connector.RecordModelIndividual || len(page.Items) != 2 || len(calls) != 1 ||
+		page.Items[0].ID != fixtureZoneID || page.Items[0].Name != "example.test." || !page.Items[0].DNSSECDeferred ||
+		page.Items[0].DNSSEC != nil || page.Items[1].Kind != "partial" || page.Items[1].DNSSECDeferred {
 		t.Fatalf("catalog = %+v, %v, calls %v", result, err, calls)
 	}
 	request = abi.Request{Operation: abi.GetZoneInventory, Settings: fixtureSettings(), ZoneID: fixtureZoneID}

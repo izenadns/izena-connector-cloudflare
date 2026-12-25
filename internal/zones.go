@@ -74,7 +74,9 @@ func (c *Client) listZonesPage(ctx context.Context, input connector.PageInput, w
 			return connector.Page[connector.ZoneMetadata]{}, err
 		}
 		if !withDNSSEC {
-			result.Items = append(result.Items, zoneMetadata(item))
+			metadata := zoneMetadata(item)
+			metadata.DNSSECDeferred = dnssecCapabilities(item.Type).Inspect
+			result.Items = append(result.Items, metadata)
 			continue
 		}
 		if dnssecCapabilities(item.Type).Inspect {

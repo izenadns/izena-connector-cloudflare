@@ -48,8 +48,8 @@ func (c *Client) CreateZone(ctx context.Context, input connector.ZoneCreateInput
 	if _, err := c.request(ctx, http.MethodPost, []string{"zones"}, nil, body, &wire); err != nil {
 		return connector.Zone{}, err
 	}
-	if err := c.validateZone(wire, ""); err != nil {
-		return connector.Zone{}, err
+	if c.validateZone(wire, "") != nil || wire.Type != input.Kind || !strings.EqualFold(strings.TrimSuffix(wire.Name, "."), name) {
+		return connector.Zone{}, &connector.Error{Kind: connector.ErrMalformed, Code: "unexpected_created_zone"}
 	}
 	zone := decodeZone(wire)
 	zone.Capabilities = zoneCapabilities(wire)

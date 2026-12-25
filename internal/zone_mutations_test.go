@@ -70,6 +70,19 @@ func TestCreateZoneAppliesSettingsToCreatedZone(t *testing.T) {
 	}
 }
 
+func TestCreateZoneRejectsMismatchedResultBeforeSettings(t *testing.T) {
+	client := Client{accountID: fixtureAccountID, exchange: func(_ context.Context, req abi.HTTPRequest) (abi.HTTPResponse, error) {
+		assertZoneRequest(t, req, http.MethodPost, "zones")
+		return zoneResponse(t, testZoneFixture("full")), nil
+	}}
+	_, err := client.CreateZone(t.Context(), connector.ZoneCreateInput{
+		Name: "other.test.", Kind: zoneKindFull, Settings: map[string][]string{zoneDNSSECKey: {"true"}},
+	})
+	if !errors.Is(err, connector.ErrMalformed) {
+		t.Fatalf("CreateZone() error = %v", err)
+	}
+}
+
 func TestCreateZoneReportsIneligibleCNAMEPlanAfterCreation(t *testing.T) {
 	calls := 0
 	client := Client{accountID: fixtureAccountID, exchange: func(_ context.Context, req abi.HTTPRequest) (abi.HTTPResponse, error) {
